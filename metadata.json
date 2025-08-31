@@ -1,0 +1,7 @@
+{
+  "name": "Waisee audio visualizer",
+  "description": "Create stunning, professional music videos from any sound. Customize visuals, add effects, and export high-quality videos with an interactive audio visualizer.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

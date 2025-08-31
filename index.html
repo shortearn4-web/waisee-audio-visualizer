@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Waisee audio visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'brand-primary': '#1DB954',
+              'brand-secondary': '#1ed760',
+              
+              // Dark theme
+              'bg-dark': '#0D1117',
+              'surface-dark': '#161B22',
+              'accent-dark': '#21262D',
+              'text-primary-dark': '#F0F6FC',
+              'text-secondary-dark': '#8B949E',
+              
+              // Light theme
+              'bg-light': '#F6F8FA',
+              'surface-light': '#FFFFFF',
+              'accent-light': '#DDE4ED',
+              'text-primary-light': '#24292F',
+              'text-secondary-light': '#57606A',
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+            boxShadow: {
+                'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+            },
+            animation: {
+              'pulse-glow': 'pulse-glow 2s infinite ease-in-out',
+            },
+            keyframes: {
+              'pulse-glow': {
+                '0%, 100%': { boxShadow: '0 0 0 0 rgba(29, 185, 84, 0.4)' },
+                '50%': { boxShadow: '0 0 0 6px rgba(29, 185, 84, 0)' },
+              },
+            }
+          },
+        },
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      /* Custom Range Slider Styles */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 8px; /* Thicker track */
+        background: transparent;
+        cursor: pointer;
+        border-radius: 9999px;
+      }
+
+      /* Track */
+      input[type="range"]::-webkit-slider-runnable-track {
+        width: 100%;
+        height: 8px;
+        background-color: #DDE4ED; /* accent-light */
+        border-radius: 9999px;
+        transition: background-color 0.2s ease;
+      }
+      .dark input[type="range"]::-webkit-slider-runnable-track {
+        background-color: #21262D; /* accent-dark */
+      }
+      input[type="range"]:hover::-webkit-slider-runnable-track {
+        background-color: #cdd6e0;
+      }
+      .dark input[type="range"]:hover::-webkit-slider-runnable-track {
+        background-color: #333a45;
+      }
+
+
+      input[type="range"]::-moz-range-track {
+        width: 100%;
+        height: 8px;
+        background-color: #DDE4ED; /* accent-light */
+        border-radius: 9999px;
+        border: none;
+        transition: background-color 0.2s ease;
+      }
+      .dark input[type="range"]::-moz-range-track {
+        background-color: #21262D; /* accent-dark */
+      }
+       input[type="range"]:hover::-moz-range-track {
+        background-color: #cdd6e0;
+      }
+      .dark input[type="range"]:hover::-moz-range-track {
+        background-color: #333a45;
+      }
+
+
+      /* Thumb */
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        margin-top: -6px; /* (track-height - thumb-height) / 2 */
+        height: 20px; /* Larger thumb */
+        width: 20px; /* Larger thumb */
+        background-color: #1DB954; /* brand-primary */
+        border-radius: 9999px;
+        border: 3px solid #FFFFFF; /* surface-light */
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .dark input[type="range"]::-webkit-slider-thumb {
+          border-color: #161B22; /* surface-dark */
+      }
+      input[type="range"]:hover::-webkit-slider-thumb {
+          transform: scale(1.15);
+          box-shadow: 0 0 0 6px rgba(29, 185, 84, 0.2);
+      }
+      input[type="range"]:active::-webkit-slider-thumb {
+          transform: scale(1);
+          box-shadow: 0 0 0 8px rgba(29, 185, 84, 0.3);
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        height: 20px;
+        width: 20px;
+        background-color: #1DB954; /* brand-primary */
+        border-radius: 9999px;
+        border: 3px solid #FFFFFF; /* surface-light */
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .dark input[type="range"]::-moz-range-thumb {
+          border-color: #161B22; /* surface-dark */
+      }
+      input[type="range"]:hover::-moz-range-thumb {
+          transform: scale(1.15);
+          box-shadow: 0 0 0 6px rgba(29, 185, 84, 0.2);
+      }
+      input[type="range"]:active::-moz-range-thumb {
+          transform: scale(1);
+          box-shadow: 0 0 0 8px rgba(29, 185, 84, 0.3);
+      }
+
+      /* Animated Dotted Grid Background */
+      body {
+        background-color: #F6F8FA; /* bg-light */
+        position: relative;
+        overflow-x: hidden;
+      }
+      .dark body {
+        background-color: #0D1117; /* bg-dark */
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1;
+        --dot-color-light: rgba(0, 0, 0, 0.1);
+        --dot-color-dark: rgba(255, 255, 255, 0.08);
+        background-image: radial-gradient(var(--dot-color-light) 1px, transparent 1.5px);
+        background-size: 2rem 2rem;
+        animation: moveDots 40s linear infinite;
+        opacity: 0;
+        animation-name: fadeIn, moveDots;
+        animation-duration: 1s, 40s;
+        animation-timing-function: ease-in-out, linear;
+        animation-delay: 0s, 0s;
+        animation-iteration-count: 1, infinite;
+        animation-fill-mode: forwards;
+      }
+      .dark body::before {
+         background-image: radial-gradient(var(--dot-color-dark) 1px, transparent 1.5px);
+      }
+      @keyframes moveDots {
+        from { background-position: 0 0; }
+        to { background-position: 2rem 2rem; }
+      }
+      @keyframes fadeIn {
+        to { opacity: 1; }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "react": "https://aistudiocdn.com/react@^19.1.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
